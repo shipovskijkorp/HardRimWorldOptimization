@@ -3,7 +3,7 @@ using Verse;
 
 namespace MyRimWorldMod
 {
-    [HarmonyPatch(typeof(Pawn), "Tick")]
+    [HarmonyPatch(typeof(Pawn), "Tick", new System.Type[] { })]
     public static class Patch_Pawn_Tick_WildAnimalThrottle
     {
         static bool Prefix(Pawn __instance)

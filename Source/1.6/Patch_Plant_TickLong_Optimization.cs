@@ -14,7 +14,7 @@ namespace MyRimWorldMod
     /// - For fully-grown plants (Growth >= 1.0), we do NOT compensate missed steps (growth is already capped).
     ///   This is where the real savings come from; other behavior (blight/fire/etc) may be delayed.
     /// </summary>
-    [HarmonyPatch(typeof(Plant), nameof(Plant.TickLong))]
+    [HarmonyPatch(typeof(Plant), nameof(Plant.TickLong), new System.Type[] { })]
     public static class Patch_Plant_TickLong_Optimization
     {
         // thingIDNumber -> state

@@ -10,7 +10,7 @@ namespace MyRimWorldMod
     /// - If no danger: reuse current target if still valid; otherwise allow a full scan only once per configured interval.
     /// Storage is per-map (MapComponent_TurretOptimizer) with periodic cleanup.
     /// </summary>
-    [HarmonyPatch(typeof(Building_TurretGun), "TryFindNewTarget")]
+    [HarmonyPatch(typeof(Building_TurretGun), "TryFindNewTarget", new System.Type[] { })]
     internal static class Patch_Building_TurretGun_TryFindNewTarget_IdleThrottle
     {
         [HarmonyPrefix]

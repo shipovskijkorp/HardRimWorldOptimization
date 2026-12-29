@@ -361,3 +361,7 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# HRWO build and release output (CI packages the rebuilt mod assemblies).
+/1.6/Assemblies/
+/1.7/Assemblies/
+/staging/

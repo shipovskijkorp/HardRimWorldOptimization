@@ -1,3 +1,4 @@
+using System;
 using HarmonyLib;
 using UnityEngine;
 using Verse;
@@ -16,9 +17,30 @@ namespace MyRimWorldMod
             Settings = GetSettings<OptimizationSettings>();
 
             var harmony = new Harmony("myrimworldmod.hardrimworldoptimization");
-            harmony.PatchAll();
+            // Register modules independently. Harmony 3 validates patch signatures
+            // more strictly; one unavailable target must not disable the other modules.
+            Type[] patches =
+            {
+                typeof(Patch_Pawn_Tick_WildAnimalThrottle),
+                typeof(Patch_Pawn_Tick_PrisonerThrottle),
+                typeof(Patch_Plant_TickLong_Optimization),
+                typeof(Patch_Building_TurretGun_TryFindNewTarget_IdleThrottle)
+            };
+            int applied = 0;
+            foreach (Type patch in patches)
+            {
+                try
+                {
+                    harmony.CreateClassProcessor(patch).Patch();
+                    applied++;
+                }
+                catch (Exception e)
+                {
+                    Log.Error($"[HardRimWorldOptimization] Could not install {patch.Name}; other modules remain available: {e}");
+                }
+            }
 
-            Log.Message("[HardRimWorldOptimization] Harmony patches applied.");
+            Log.Message($"[HardRimWorldOptimization] Harmony patch classes applied: {applied}/{patches.Length}.");
         }
 
         public override string SettingsCategory() => "Hard RimWorld Optimization";
@@ -27,7 +49,7 @@ namespace MyRimWorldMod
         {
             // A large enough view height so everything fits; scrollview will handle the rest.
             // If you add more sections later, feel free to increase this number.
-            float viewHeight = 1450f;
+            float viewHeight = 1200f;
 
             // Make the inner view a bit narrower so content doesn't hide behind the scrollbar.
             Rect viewRect = new Rect(0f, 0f, inRect.width - 16f, viewHeight);
@@ -162,51 +184,6 @@ namespace MyRimWorldMod
 
                 list.Gap(4f);
                 TipText(list, "Tip: start with 120–250 ticks (2–4 sec). Increase if your prison is isolated.");
-            }
-
-            list.GapLine();
-
-            // =========================
-            // Quest Generation
-            // =========================
-            SectionHeader(list, "Quest Generation");
-
-            list.CheckboxLabeled(
-                "Tweak quest selection/generation (reduce stutters, fix points=0 calls)",
-                ref Settings.tweakQuestGeneration);
-
-            using (new GuiEnabledScope(Settings.tweakQuestGeneration))
-            {
-                list.Gap(4f);
-
-                list.CheckboxLabeled(
-                    "Use fast natural-random quest chooser (fewer CanRun() checks)",
-                    ref Settings.questUseFastNaturalRandomChooser);
-
-                using (new GuiEnabledScope(Settings.questUseFastNaturalRandomChooser))
-                {
-                    list.Gap(2f);
-                    list.Label($"Max checks per roll: {Settings.questMaxCanRunChecksPerSelection}");
-                    Settings.questMaxCanRunChecksPerSelection =
-                        (int)list.Slider(Settings.questMaxCanRunChecksPerSelection, 1, 60);
-                }
-
-                list.Gap(4f);
-
-                list.CheckboxLabeled(
-                    "Fix quests when points <= 0",
-                    ref Settings.questNormalizeZeroPointsForGeneration);
-
-                list.Gap(2f);
-                list.CheckboxLabeled(
-                    "Ancient Complex like last attemp to control",
-                    ref Settings.questUseAncientComplexFallback);
-
-                list.Gap(4f);
-                list.CheckboxLabeled("Verbose quest logging", ref Settings.questVerboseLogging);
-
-                list.Gap(4f);
-                TipText(list, "Note: fast chooser slightly changes probability distribution vs vanilla (usually unnoticeable).");
             }
 
             list.GapLine();

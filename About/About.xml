@@ -35,16 +35,6 @@ Main features:
   - downed, burning, drafted, mental-state, or otherwise active prisoners are left alone;
   - nearby colonist checks use the spawned colonist list instead of expensive radius-cell scanning.
 
-• Quest Optimization
-  Optimizes natural quest selection and quest generation edge cases.
-
-  Includes:
-  - a faster natural-random quest chooser with fewer CanRun checks;
-  - configurable max checks per quest roll;
-  - normalization for invalid zero/negative point calls;
-  - safe fallback behavior, including Ancient Complex fallback support;
-  - optional verbose quest logging for debugging.
-
 • Plant Optimization
   Reduces plant update overhead by lowering how often selected plant TickLong work runs.
 
@@ -63,7 +53,7 @@ Main features:
 
 Compatibility notes:
 
-HRWO is designed to be modular and conservative, but it still patches core systems such as Pawn.Tick, Plant.TickLong, turret targeting, and quest selection. Test it in your own mod list before trusting it with an important colony.
+HRWO is designed to be modular and conservative, but it still patches core systems such as Pawn.Tick, Plant.TickLong, and turret targeting. Test it in your own mod list before trusting it with an important colony.
 
 Some compatibility safeguards are included for specific pawn/world-pawn cases, including title holders, transcendent pawns, tenant/courier-style factions, quest-related objects, faction leaders, and player-related pawns where relevant.
 
@@ -79,6 +69,7 @@ Good luck, and enjoy smoother colonies.
 
     <supportedVersions>
         <li>1.6</li>
+        <li>1.7</li>
     </supportedVersions>
     <modDependencies>
 		<li>
